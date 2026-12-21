@@ -1,0 +1,30 @@
+[package]
+name = "sprig-movies"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]
+
+[dependencies]
+sprig-native = { path = "C:/Users/indom/Desktop/Project A/native", default-features = false, features = ["reactive", "layout-extras", "animation"] }
+ureq = { version = "2", features = ["json"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+windows = { version = "0.62.2", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_System_Com", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+webview2-com = "0.39.1"
+
+[build-dependencies]
+sprig-compiler = { path = "C:/Users/indom/Desktop/Project A/native/compiler" }
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+strip = true
+codegen-units = 1
+
+[profile.release.package.sprig-native]
+opt-level = "z"
+
+[profile.release.package.taffy]
+opt-level = "z"

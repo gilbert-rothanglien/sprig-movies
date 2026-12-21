@@ -1,0 +1,16 @@
+/target
+.env
+sprig_watchlist.json
+*.log
+
+# Local credentials and app data
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+credentials.json
+secrets.json
+sprig_history.json
+sprig_settings.json

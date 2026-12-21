@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sprig Movies</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="shell">
+    <header id="topbar_glass" class="topbar">
+      <button id="brand_btn" class="brand-hit" on:click="go_home"></button>
+      <nav id="nav_track" class="nav">
+        <button id="nav_home" class="nav-hit" on:click="go_home"></button>
+        <button id="nav_movies" class="nav-hit" on:click="go_movies"></button>
+        <button id="nav_series" class="nav-hit" on:click="go_series"></button>
+        <button id="nav_watchlist" class="nav-hit-wide" on:click="go_watchlist"></button>
+        <button id="nav_settings" class="nav-hit" on:click="go_settings"></button>
+      </nav>
+      <div class="search-wrap">
+        <input id="search_input" class="search-box" type="search" bind:value="query" placeholder="Search movies &amp; series...">
+        <button id="search_go" class="search-hit" on:click="run_search"></button>
+      </div>
+    </header>
+
+    <div id="notice_bar" class="banner" if="has_notice">
+      <p class="banner-text">{notice}</p>
+      <button id="notice_settings_btn" class="notice-cta-hit" if="needs_tmdb_key" on:click="go_settings"></button>
+    </div>
+
+    <main if="show_home" class="page">
+      <section class="hero-wrap">
+        <div id="home_hero_canvas" class="hero-canvas" on:click="open_hero"></div>
+      </section>
+
+      <section class="shelf" if="has_continue">
+        <div class="shelf-head">
+          <h2 class="shelf-title">Continue Watching</h2>
+          <button id="clear_history_btn" class="link-hit" on:click="clear_history"></button>
+        </div>
+        <div class="poster-grid">
+          <div for="item in continue_items" id="{item.key}" class="card-slot" on:click="open_continue">{item}</div>
+        </div>
+      </section>
+
+      <section class="shelf">
+        <div class="shelf-head">
+          <h2 class="shelf-title">Trending Now</h2>
+          <span class="shelf-meta">Top picks this week</span>
+        </div>
+        <div class="poster-grid">
+          <div for="item in home_trending" id="{item.key}" class="card-slot" on:click="open_trending">{item}</div>
+        </div>
+      </section>
+
+      <section class="shelf">
+        <div class="shelf-head">
+          <h2 class="shelf-title">Popular Movies</h2>
+          <button id="see_all_movies" class="link-hit" on:click="go_movies"></button>
+        </div>
+        <div class="poster-grid">
+          <div for="item in home_movies" id="{item.key}" class="card-slot" on:click="open_home_movie">{item}</div>
+        </div>
+      </section>
+
+      <section class="shelf">
+        <div class="shelf-head">
+          <h2 class="shelf-title">Top Rated Series</h2>
+          <button id="see_all_series" class="link-hit" on:click="go_series"></button>
+        </div>
+        <div class="poster-grid">
+          <div for="item in home_series" id="{item.key}" class="card-slot" on:click="open_home_series">{item}</div>
+        </div>
+      </section>
+
+      <section class="shelf">
+        <div class="shelf-head">
+          <h2 class="shelf-title">Coming Soon</h2>
+          <span class="shelf-meta">Upcoming theatrical releases</span>
+        </div>
+        <div class="poster-grid">
+          <div for="item in home_upcoming" id="{item.key}" class="card-slot" on:click="open_home_upcoming">{item}</div>
+        </div>
+      </section>
+    </main>
+
+    <main if="show_browse" class="page">
+      <div class="page-head">
+        <h1 class="page-title">{browse_title}</h1>
+        <p class="page-sub">{browse_subtitle}</p>
+      </div>
+
+      <div class="chip-row">
+        <button for="cat in categories" id="{cat.key}" class="chip-hit" on:click="pick_category">{cat}</button>
+      </div>
+
+      <div class="chip-row" if="has_genres">
+        <button for="gen in genres" id="{gen.key}" class="chip-sm-hit" on:click="pick_genre">{gen}</button>
+      </div>
+
+      <div class="chip-row" if="has_sort">
+        <button for="srt in sort_items" id="{srt.key}" class="sort-hit" on:click="pick_sort">{srt}</button>
+        <button for="yr in year_items" id="{yr.key}" class="year-hit" on:click="pick_year">{yr}</button>
+      </div>
+
+      <div id="empty_panel" if="browse_empty" class="empty-box">
+        <h3 class="empty-title">{empty_title}</h3>
+        <p class="empty-desc">{empty_desc}</p>
+        <button id="empty_action" class="cta-hit" on:click="go_movies"></button>
+      </div>
+
+      <div class="poster-grid">
+        <div for="item in browse_items" id="{item.key}" class="card-slot" on:click="open_browse">{item}</div>
+      </div>
+
+      <div class="pager" if="has_pager">
+        <button id="page_prev" class="pager-hit" on:click="prev_page"></button>
+        <span class="pager-label">{page_label}</span>
+        <button id="page_next" class="pager-hit" on:click="next_page"></button>
+      </div>
+    </main>
+
+    <main if="show_details" class="page">
+      <div class="detail-top-bar">
+        <button id="back_btn" class="back-hit" on:click="go_back"></button>
+        <span class="shelf-meta">{detail_crumb}</span>
+      </div>
+
+      <section class="hero-wrap">
+        <div id="detail_hero_canvas" class="detail-hero-canvas"></div>
+      </section>
+
+      <section id="overview_panel" class="glass-section">
+        <h2 class="shelf-title">Overview</h2>
+        <p class="overview-text">{detail_overview}</p>
+      </section>
+
+      <section if="has_facts" class="facts-grid">
+        <div id="fact_0" class="fact-card">
+          <span class="fact-label">RATING</span>
+          <span class="fact-value">{fact_rating}</span>
+        </div>
+        <div id="fact_1" class="fact-card">
+          <span class="fact-label">RELEASE</span>
+          <span class="fact-value">{fact_release}</span>
+        </div>
+        <div id="fact_2" class="fact-card">
+          <span class="fact-label">{fact_len_label}</span>
+          <span class="fact-value">{fact_len}</span>
+        </div>
+        <div id="fact_3" class="fact-card">
+          <span class="fact-label">LANGUAGE</span>
+          <span class="fact-value">{fact_lang}</span>
+        </div>
+      </section>
+
+      <section id="collection_panel" class="collection-card" if="has_collection">
+        <div class="pref-text">
+          <span class="fact-label">PART OF COLLECTION</span>
+          <span class="collection-title">{collection_name}</span>
+        </div>
+      </section>
+
+      <section class="shelf" if="has_seasons">
+        <div class="shelf-head">
+          <h2 class="shelf-title">Episodes</h2>
+          <span class="shelf-meta">{seasons_meta}</span>
+        </div>
+        <div class="chip-row">
+          <button for="season in season_items" id="{season.key}" class="season-tab-hit" on:click="pick_season">{season}</button>
+        </div>
+        <div class="episode-grid" if="has_episodes">
+          <div for="ep in episode_items" id="{ep.key}" class="episode-slot" on:click="open_episode">{ep}</div>
+        </div>
+        <p class="episodes-loading" if="episodes_loading">Loading episodes…</p>
+      </section>
+
+      <section class="shelf" if="has_cast">
+        <div class="shelf-head">
+          <h2 class="shelf-title">Top Cast</h2>
+          <span class="shelf-meta">Click an actor to view filmography</span>
+        </div>
+        <div class="cast-grid">
+          <div for="actor in cast_items" id="{actor.key}" class="cast-slot" on:click="open_cast">{actor}</div>
+        </div>
+      </section>
+
+      <section class="shelf" if="has_recs">
+        <div class="shelf-head">
+          <h2 class="shelf-title">More Like This</h2>
+          <span class="shelf-meta">Recommended titles</span>
+        </div>
+        <div class="poster-grid">
+          <div for="item in rec_items" id="{item.key}" class="card-slot" on:click="open_rec">{item}</div>
+        </div>
+      </section>
+
+      <section class="shelf" if="has_similar">
+        <div class="shelf-head">
+          <h2 class="shelf-title">Similar Titles</h2>
+          <span class="shelf-meta">Related films &amp; shows</span>
+        </div>
+        <div class="poster-grid">
+          <div for="item in similar_items" id="{item.key}" class="card-slot" on:click="open_similar">{item}</div>
+        </div>
+      </section>
+    </main>
+
+    <main if="show_person" class="page">
+      <div class="detail-top-bar">
+        <button id="person_back_btn" class="back-hit" on:click="go_back"></button>
+        <span class="shelf-meta">{person_crumb}</span>
+      </div>
+
+      <section id="person_hero_panel" class="glass-section">
+        <div id="person_hero_canvas" class="person-hero-canvas"></div>
+      </section>
+
+      <section class="shelf" if="has_person_credits">
+        <div class="shelf-head">
+          <h2 class="shelf-title">Known For</h2>
+          <span class="shelf-meta">{person_credits_meta}</span>
+        </div>
+        <div class="poster-grid">
+          <div for="item in person_credits" id="{item.key}" class="card-slot" on:click="open_person_credit">{item}</div>
+        </div>
+      </section>
+    </main>
+
+    <main if="show_player" class="player-page">
+      <div id="player_bar" class="player-bar">
+        <div class="player-left">
+          <button id="player_back" class="back-hit" on:click="close_player"></button>
+          <span class="player-meta-pill">{player_badge}</span>
+          <span class="player-title">{player_title}</span>
+          <span class="shield-pill" if="has_shield_badge">{shield_label}</span>
+        </div>
+        <div class="player-right">
+          <button id="player_server_btn" class="srv-hit" on:click="cycle_player_server"></button>
+          <button id="ep_prev" class="ep-hit" if="player_is_tv" on:click="prev_episode"></button>
+          <button id="ep_next" class="ep-hit" if="player_is_tv" on:click="next_episode"></button>
+          <button id="player_mode_btn" class="mode-hit" if="player_has_switch" on:click="toggle_player_mode"></button>
+          <button id="player_ext_btn" class="ext-hit" on:click="open_player_external"></button>
+        </div>
+      </div>
+      <div id="player_stage" class="player-stage">
+        <p class="player-status">{player_status}</p>
+      </div>
+    </main>
+
+    <main if="show_settings" class="page">
+      <div class="page-head">
+        <h1 class="page-title">Settings</h1>
+        <p class="page-sub">Choose your default streaming embed source and playback preferences</p>
+      </div>
+
+      <section class="shelf">
+        <div class="shelf-head">
+          <h2 class="shelf-title">Embed Provider</h2>
+          <div class="head-actions">
+            <span class="shelf-meta">{active_provider_meta}</span>
+            <button id="test_servers_btn" class="ping-hit" on:click="test_servers"></button>
+          </div>
+        </div>
+        <div class="provider-grid">
+          <button for="prov in provider_items" id="{prov.key}" class="provider-slot" on:click="pick_provider">{prov}</button>
+        </div>
+      </section>
+
+      <section class="shelf">
+        <div class="shelf-head">
+          <h2 class="shelf-title">Playback Preferences</h2>
+          <span class="shelf-meta">Saved automatically on this device</span>
+        </div>
+        <div id="prefs_panel" class="glass-section">
+          <div class="pref-row">
+            <div class="pref-text">
+              <span class="pref-title">Block Popups &amp; Redirects</span>
+              <span class="pref-desc">Stops window.open popups, off-origin redirects, and transparent clickbait overlays.</span>
+            </div>
+            <button id="popups_toggle" class="toggle-hit" on:click="toggle_block_popups"></button>
+          </div>
+          <div class="pref-row">
+            <div class="pref-text">
+              <span class="pref-title">Block Ads &amp; Trackers</span>
+              <span class="pref-desc">Intercepts ad networks, popunder scripts, trackers, and miners at the network layer.</span>
+            </div>
+            <button id="ads_toggle" class="toggle-hit" on:click="toggle_block_ads"></button>
+          </div>
+          <div class="pref-row">
+            <div class="pref-text">
+              <span class="pref-title">Autoplay</span>
+              <span class="pref-desc">Pass autoplay flag when supported by the selected embed provider.</span>
+            </div>
+            <button id="autoplay_toggle" class="toggle-hit" on:click="toggle_autoplay"></button>
+          </div>
+          <div class="pref-row">
+            <div class="pref-text">
+              <span class="pref-title">Default Subtitles</span>
+              <span class="pref-desc">Preferred language code for providers supporting subtitle auto-selection.</span>
+            </div>
+            <div class="chip-row">
+              <button for="lang in sub_lang_items" id="{lang.key}" class="lang-hit" on:click="pick_sub_lang">{lang}</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="shelf">
+        <div class="shelf-head">
+          <h2 class="shelf-title">TMDB API Credentials</h2>
+          <span class="shelf-meta">{tmdb_source_meta}</span>
+        </div>
+        <div id="creds_panel" class="glass-section">
+          <div class="key-field-block">
+            <span class="key-field-label">READ ACCESS TOKEN (BEARER)</span>
+            <div class="key-input-row">
+              <div id="settings_rat_input" class="key-input-slot"></div>
+              <button id="rat_show_btn" class="key-btn-sm" on:click="toggle_show_rat"></button>
+              <button id="paste_rat_btn" class="key-btn-paste" on:click="paste_tmdb_rat"></button>
+            </div>
+          </div>
+          <div class="key-field-block">
+            <span class="key-field-label">API KEY (V3)</span>
+            <div class="key-input-row">
+              <div id="settings_api_input" class="key-input-slot"></div>
+              <button id="api_show_btn" class="key-btn-sm" on:click="toggle_show_api"></button>
+              <button id="paste_api_btn" class="key-btn-paste" on:click="paste_tmdb_api"></button>
+            </div>
+          </div>
+          <div class="pref-row">
+            <span class="pref-desc">Either one works. Stored locally in settings.json — never embedded in the app binary.</span>
+            <div class="chip-row">
+              <button id="save_creds_btn" class="key-save-hit" on:click="save_tmdb_creds"></button>
+              <button id="clear_creds_btn" class="key-clear-hit" on:click="clear_tmdb_override"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="shelf">
+        <div class="shelf-head">
+          <h2 class="shelf-title">Storage &amp; Cache</h2>
+          <span class="shelf-meta">{cache_meta}</span>
+        </div>
+        <div id="storage_panel" class="glass-section">
+          <div class="pref-row">
+            <div class="pref-text">
+              <span class="pref-title">Local Data Folder</span>
+              <span class="pref-desc">{data_dir_label}</span>
+            </div>
+            <button id="clear_cache_btn" class="cache-hit" on:click="clear_cache"></button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="page_footer" class="footer">
+      <span class="footer-text">SPRIG MOVIES  &#183;  POWERED BY TMDB  &#183;  BUILT WITH SPRIG NATIVE</span>
+    </footer>
+  </div>
+</body>
+</html>
